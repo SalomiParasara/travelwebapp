@@ -4,16 +4,14 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                git branch: 'main', url: 'https://github.com/SalomiParasara/travel--picker.git'
+                git branch: 'main', url: 'https://github.com/SalomiParasara/travelwebapp.git'
             }
         }
 
         stage('Build Docker Image') {
             steps {
                 // Build Docker image using nginx for static site
-                sh '''
-                docker build -t travel-picker:latest -f Dockerfile .
-                '''
+                sh 'docker build -t travel-picker:latest -f Dockerfile .'
             }
         }
 
@@ -21,7 +19,10 @@ pipeline {
             steps {
                 // Stop and remove old container if exists
                 sh 'docker rm -f travel-picker || true'
-                sh 'docker run -d -p 8081:80 --name simple-web-app simple-web-app:latest'
+
+                // Run new container on port 8081
+                sh 'docker run -d -p 8081:80 --name travel-picker travel-picker:latest'
+            }
         }
     }
 
