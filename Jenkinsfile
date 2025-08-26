@@ -4,23 +4,24 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
+                // Pull code from GitHub
                 git branch: 'main', url: 'https://github.com/SalomiParasara/travelwebapp.git'
             }
         }
 
         stage('Build Docker Image') {
             steps {
-                // Build Docker image using nginx for static site
-                sh 'docker build -t travel-picker:latest -f Dockerfile .'
+                // Build Docker image for Travel Picker
+                sh 'docker build -t travel-picker:latest .'
             }
         }
 
         stage('Run Docker Container') {
             steps {
-                // Stop and remove old container if exists
+                // Stop & remove old container if exists
                 sh 'docker rm -f travel-picker || true'
 
-                // Run new container on port 8081
+                // Run container on port 8081
                 sh 'docker run -d -p 8081:80 --name travel-picker travel-picker:latest'
             }
         }
@@ -28,7 +29,7 @@ pipeline {
 
     post {
         always {
-            echo "✅ Pipeline completed. Visit http://localhost:8081 to see Travel Picker."
+            echo "✅ Pipeline completed. Your Travel Picker app is available at http://localhost:8081"
         }
     }
 }
